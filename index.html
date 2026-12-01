@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Seed</title>
+<meta name="author" content="Lang lang">
+<meta name="description" content="Turn small actions into a growing forest — a single-file AI action engine.">
+<style>
+:root{--bg:#f6f3ec;--card:#fffefa;--fg:#2b2a24;--mut:#8a857a;--line:#ebe6d9;--ac:#5b8a52;--acfg:#fff;--halo:#e6eed9;--sh:0 1px 2px rgba(60,50,20,.04),0 10px 28px rgba(60,50,20,.07);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15160f;--card:#1d1e16;--fg:#ece9df;--mut:#8f8b7e;--line:#2c2d24;--ac:#9ccb8a;--acfg:#13160e;--halo:#232819;--sh:0 10px 28px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#15160f;--card:#1d1e16;--fg:#ece9df;--mut:#8f8b7e;--line:#2c2d24;--ac:#9ccb8a;--acfg:#13160e;--halo:#232819;--sh:0 10px 28px rgba(0,0,0,.35)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:480px;margin:0 auto;padding:20px 22px 72px}
+#app>*{animation:fi .45s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1,h2,.logo{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;font-weight:700}
+h1{font-size:30px;line-height:1.35;margin:40px 0 10px}
+h2{font-size:22px;line-height:1.5;margin:4px 0 14px}
+.logo{font-size:17px;letter-spacing:.02em}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}label:first-child{margin-top:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tabs{display:flex;gap:2px;background:var(--line);padding:3px;border-radius:14px}
+.tabs button{border:0;background:none;color:var(--mut);padding:6px 14px;border-radius:11px;font:inherit;font-size:14px;transition:.2s}
+.tabs button.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:2px;transition:width .8s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin:18px 0;box-shadow:var(--sh)}
+.card h3{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.06em}
+textarea,input,select{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:13px 14px;font:inherit;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:110px;resize:vertical;line-height:1.7}
+input,select{padding:11px 14px;font-size:15px}
+textarea:focus,input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:600;background:var(--ac);color:var(--acfg);margin-top:14px;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.3}.btn.ghost{background:none;color:var(--fg);border:1px solid var(--line)}
+.link{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;padding:6px 0;margin-right:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:20px;padding:6px 14px;font:inherit;font-size:14px}
+ol{padding-left:22px;margin:0}li{margin:8px 0}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.meta span{font-size:12.5px;color:var(--mut);background:var(--line);border-radius:10px;padding:1px 10px}
+.done{border-left:3px solid var(--ac);padding-left:14px;margin-top:18px;font-size:15px}
+.stage{text-align:center;padding:14px 0;margin-top:14px;border-radius:30px;background:radial-gradient(circle at 50% 58%,var(--halo),transparent 72%)}
+.stage svg{width:100%;max-width:300px;height:auto}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px;margin-right:8px;background:var(--line);letter-spacing:.05em}
+.badge.SR,.badge.SSR,.badge.UR{background:var(--ac);color:var(--acfg)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.grid button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:4px;position:relative;color:var(--fg);box-shadow:var(--sh)}
+.grid svg{width:100%;height:auto;display:block}
+.grid b{position:absolute;top:7px;left:10px;font-size:11px;color:var(--mut)}
+.load{text-align:center;padding:90px 0;color:var(--mut)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--ac);margin:0 auto 16px;animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.7);opacity:.35}}
+.a line{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .5s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.a .lf{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out forwards}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.err{color:#b4443a}
+.grid button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pile{position:absolute;right:8px;bottom:6px;font-size:11px;background:var(--ac);color:var(--acfg);border-radius:8px;padding:0 7px;font-style:normal}
+.drag{position:fixed;z-index:50;width:90px;pointer-events:none;opacity:.92;transform:translate(-50%,-60%) scale(1.1)}
+.drag svg{width:100%;height:auto}
+.grid button.over{outline:2px dashed var(--ac);outline-offset:-2px}
+.grid button.merge{animation:mg 1.3s ease-in-out forwards}
+@keyframes mg{30%{transform:scale(1.12) rotate(-3deg)}60%{transform:scale(1.2) rotate(3deg);box-shadow:0 0 0 14px color-mix(in srgb,var(--ac) 30%,transparent)}100%{transform:scale(.3);opacity:0}}
+.pill{display:inline-block;border:0;background:var(--line);color:var(--mut);font:inherit;font-size:13px;border-radius:20px;padding:3px 12px;margin:14px 0 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;margin:10px 0}
+.row .mut{margin-top:2px}.row .acts{display:flex;flex-direction:column;align-items:flex-end;flex:none}.row .link{margin:0;padding:3px 0}
+.st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.st.doing{background:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent)}.st.todo{background:#d9a441}.st.paused{background:var(--mut)}.st.done{background:var(--line)}
+.gh{margin:22px 0 4px;font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.06em}
+.wrap{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:14px;padding:2px 12px;font:inherit;font-size:13px;line-height:1.7}
+.card .wrap{position:absolute;top:16px;right:16px}.row .wrap,.wrap.in{position:static}.row .wrap{margin-top:4px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card{position:relative}.nudge{color:var(--ac)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;padding:20px 22px calc(22px + env(safe-area-inset-bottom,0px));z-index:41;box-shadow:0 -10px 40px rgba(0,0,0,.2);max-height:80vh;overflow:auto}
+.opt{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:none;color:var(--fg);border-radius:16px;padding:12px 16px;margin-top:10px;font:inherit}
+.opt span{font-size:13px;color:var(--mut)}.opt:disabled{opacity:.4}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={goal:'',forest:[],nut:0,hist:[],task:null,fb:'',cur:null,phase:'goal'};
+// localStorage tops out around 5 MB. Reset the flag on every successful write, and warn
+// before the wall is hit instead of silently dropping the newest record.
+const QUOTA_SOFT=3.4e6;
+const save=()=>{try{const j=JSON.stringify(S);window._sf=j.length>QUOTA_SOFT?2:0;localStorage.setItem('seed1',j)}catch(e){window._sf=1}};
+function load(){
+ try{const r=localStorage.getItem('seed1');if(r)Object.assign(S,JSON.parse(r))}
+ catch(e){try{const raw=localStorage.getItem('seed1');if(raw)localStorage.setItem('seed1_bak',raw)}catch(_){}}
+}
+// Every upgrade of a raw state (old version or imported backup) happens here, so an
+// imported file is normalised exactly like a fresh load.
+function hydrate(){
+ if(S.bigSeed==null)S.bigSeed=Math.floor(Math.random()*360);
+ if(!S.auto)S.auto={A:30,n:0,P:0,lv:0,dn:0,day:'',log:[],help:0};
+ if(!Array.isArray(S.stash))S.stash=[];
+ if(!Array.isArray(S.hist))S.hist=[];
+ if(!Array.isArray(S.forest))S.forest=[];
+ S.hist.forEach(x=>{if(!x.g)x.g=S.goal});S.forest.forEach(x=>{if(!x.g)x.g=S.goal});
+ if(S.big&&!S.big.g)S.big.g=S.goal;
+ if(S.big&&!S.big.src)S.big.src='ai';S.stash.forEach(x=>{if(!x.src)x.src='ai'});
+ S.v=4;
+ if(!S.shelf)S.shelf=[];
+ S.stash.forEach(b=>S.shelf.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:'big',state:'paused',g:b.g||S.goal,at:Date.now(),data:b}));S.stash=[];
+ if(S.autoOn==null)S.autoOn=false;if(S.ap==null)S.ap=0;if(S.rounds==null)S.rounds=S.hist.length;
+ if(!S.nudge)S.nudge={st:'',at:0};if(!S.en)S.en={growth:0,turning:0};if(!S.live)S.live={growth:null,turning:null};
+}
+load();hydrate();
+const STANDALONE=true;
+let tab='today',busy='',err='',sel=null,goalDraft='',noteDraft='',showCfg=false,ownDraft='',showLog=false,growing=false,tipI=Math.floor(Math.random()*10),mergeId=null,mergeMsg='',justMerged=null,menu=null,noteNudge=false;
+const ready=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+let CFG={type:'openai',base:'',model:'',key:''};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('seedcfg')||'{}'))}catch(e){}
+const DEF={openai:{base:'https://api.openai.com/v1',model:'gpt-4o-mini'},anthropic:{base:'https://api.anthropic.com',model:'claude-sonnet-5-5'},gemini:{base:'https://generativelanguage.googleapis.com',model:'gemini-2.5-flash'}};
+// 30s cap: a stalled request used to leave the app on the loading screen forever.
+async function fetchT(url,opt,ms){
+ if(typeof AbortController!=='function')return fetch(url,opt);
+ const c=new AbortController(),to=setTimeout(()=>c.abort(),ms||30000);
+ try{return await fetch(url,Object.assign({},opt,{signal:c.signal}))}
+ catch(e){
+  if(c.signal.aborted)throw new Error('NET Timed out after '+Math.round((ms||30000)/1000)+'s. Check the connection, then try again.');
+  throw new Error('NET Can’t reach the service. The address may be wrong, or the service may not allow direct calls from a web page (CORS).')}
+ finally{clearTimeout(to)}}
+const timed=(p,ms,msg)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error(msg)),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
+function pj(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('API response is not JSON, try another model');return JSON.parse(t.slice(a,b+1))}
+async function callCustom(p){
+ const c=CFG,d=DEF[c.type]||DEF.openai,base=(c.base||d.base).replace(/\/+$/,''),model=c.model||d.model;
+ let url,h={'Content-Type':'application/json'},body,pick;
+ if(c.type==='anthropic'){url=base+'/v1/messages';h['x-api-key']=c.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';body={model,max_tokens:1000,messages:[{role:'user',content:p}]};pick=j=>j.content[0].text}
+ else if(c.type==='gemini'){url=base+'/v1beta/models/'+model+':generateContent';h['x-goog-api-key']=c.key;body={contents:[{parts:[{text:p}]}]};pick=j=>j.candidates[0].content.parts[0].text}
+ else{url=base+'/chat/completions';h.Authorization='Bearer '+c.key;body={model,messages:[{role:'user',content:p}]};pick=j=>j.choices[0].message.content}
+ const r=await fetchT(url,{method:'POST',headers:h,body:JSON.stringify(body)},30000);
+ if(!r.ok){let t='';try{t=(await timed(r.text(),20000,'NET Timed out while reading the response.')).slice(0,140)}catch(e){}throw new Error('API error '+r.status+': '+t)}
+ try{return pj(pick(await timed(r.json(),25000,'NET Timed out while reading the response.')))}catch(e){throw new Error(/^(API|NET)/.test(e.message)?e.message:'API response format could not be parsed.')}
+}
+async function ask(p){p+='\n\n[Language] Write every text value in your JSON output in English. Keep JSON keys unchanged.';
+ if(STANDALONE&&CFG.key)return callCustom(p);
+ const s=await ready;if(!s)throw new Error('no-ai');return s.json(p,{cache:false});
+}
+function errMsg(e,fb){
+ if(e.message==='no-ai')return STANDALONE?'No AI is configured yet. Tap Settings at the top right and enter your API Key.':'AI isn’t available here. Please open this page in claude.ai.';
+ return /^(API|NET)/.test(e.message)?e.message:fb}
+
+const RAR={N:'Normal',R:'Rare',SR:'Epic',SSR:'Legendary',UR:'Mythical'};
+const POOL={N:['oak'],R:['life','ice'],SR:['cyber','crystal'],SSR:['star','taiji'],UR:['ancient']};
+const SP={
+oak:{n:'Natural Tree',tr:'#7a5636',lv:['#6aa84f','#86bb5f','#5a9a49'],sh:'c'},
+life:{n:'Crimson Life Tree',tr:'#7a3434',lv:['#e0505a','#f07a6e','#c93a4c'],sh:'c'},
+ice:{n:'Frost Crystal Tree',tr:'#6f97b8',lv:['#a9dcff','#d4f0ff','#7cc4f0'],sh:'d'},
+cyber:{n:'Cyber Mech Tree',tr:'#6a7488',lv:['#22e0d0','#ff4fd8','#7a8cff'],sh:'s',bg:'#0d1118',glow:'#22e0d0',ang:1},
+crystal:{n:'Crystal Tree',tr:'#8a6aa8',lv:['#d9a8ff','#ffb3e6','#a8c4ff'],sh:'d',glow:'#d9a8ff'},
+star:{n:'Starry Tree',tr:'#6a63b0',lv:['#ffe9a0','#fff6d6','#ffd36b'],sh:'t',bg:'#0b0d26',glow:'#ffe9a0',stars:1},
+taiji:{n:'Yin-Yang Tree',tr:'#80796c',lv:['#f4f1e8','#2a2a2a','#f4f1e8'],sh:'c',glow:'#b0aa9c'},
+ancient:{n:'Ancient Fantasy Tree',tr:'#6a4a2a',lv:['#3fe0b5','#f2d36b','#7be8ff'],sh:'c',glow:'#f2d36b',thick:1}};
+function roll(size){
+ const w=size==='mid'?{N:40,R:35,SR:18,SSR:6,UR:1}:{N:80,R:20},m=Math.min((S.miss||0)*4,30);
+ w.N-=m;if(size==='mid'){w.R+=m*.5;w.SR+=m*.4;w.SSR+=m*.1}else w.R+=m;
+ let t=Math.random()*Object.values(w).reduce((a,b)=>a+b,0),k='N';
+ for(const q in w){if((t-=w[q])<0){k=q;break}}
+ const p=POOL[k];return[k,p[Math.floor(Math.random()*p.length)]];
+}
+const STG=[[0,'Seed'],[120,'Sprout'],[400,'Seedling'],[1000,'Growing Tree'],[2000,'Mature Tree']];
+const TOTAL=STG[STG.length-1][0];
+
+const AUTO={nudgeRounds:12,retryDays:30,pts:{ai:1,low:0,mid:1,high:2},band:[60,80],
+ levels:[0,10,25,45],
+ invite:[[0,.10],[10,.20],[25,.35],[45,.50],[70,.60]],cool:2,
+ tips:['Just try it. Not every step has to point the right way.','You only learn where the next step is after taking one.','Try one idea of your own first; whether it’s right can wait.','Side paths are scenery too; you can always come back.','You don’t have to choose right the first time.','Try whatever comes to mind, even if it’s a tiny step.','Trial and error isn’t waste. It’s a way forward.','When you’re unsure, you can still move a little first.','Your choices don’t need anyone’s approval.','Take it slowly; the direction gets clearer along the way.'],
+ hints:['This time, try deciding the next step yourself.','You might already know where you want to start.','No need to wait for a perfect plan.','Try trusting your own judgment.','The next step can be yours to define.','You don’t need to think far ahead, just know what you’d like to try now.','This time, you choose the direction.','No need for the best choice, just make a choice of your own.','You could try designing an action yourself.','Not being sure is fine. Trying is a kind of exploring.','You don’t have to wait to be told what to do every time.','Maybe you’re clearer than you think.','Just start with one small idea.','Your intuition is a clue, too.','Whatever you want to try, write it down.','You don’t owe anyone an explanation for this step.','Drifting a little is fine. That’s part of the path too.','Where to begin today is up to you.','No need to convince anyone, just convince yourself to try.','If there’s something you’ve always wanted to try, you can write it down now.','A sense of direction sometimes appears as you do.','You don’t need to prove anything. Just try.','Anything goes, even things unrelated to your goal.','Going slowly is fine. You set the pace.']};
+AUTO.hints.push(...AUTO.tips);
+
+const TREE_CFG={need:{growth:24,turning:15},sprout:.2,stages:[[0,'Seedling'],[.4,'Sapling'],[.6,'Growing'],[.8,'Maturing']],
+ trunk:['#7a5636','#c2b49a','#4b3a30','#9a5a42','#6f7a66','#c9a96e'],
+ leaf:[['#6aa84f','#8bc263'],['#e5b23a','#f2cd66'],['#e0705a','#f29a7e'],['#4fb0a4','#86d0c3'],['#a97ad0','#cfaee8'],['#d8678a','#ec9bb2']],
+ bias:{growth:{form:[0,0,1,1,3],crown:[0,1,3,5,0],dist:[0,2,4,5]},turning:{form:[2,3,4,5,1],crown:[2,4,5,1],dist:[1,3,5,4]}}};
+function stage(n){let i=0;STG.forEach((s,k)=>{if(n>=s[0])i=k});const nx=STG[i+1];return{name:STG[i][1],next:nx?nx[0]:null,from:STG[i][0]}}
+
+function mk(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function leaf(x,y,s,c,sh,d,rot){
+ const st=`class="lf" fill="${c}" opacity=".92" style="animation-delay:${d}s"`;
+ const f=n=>n.toFixed(1);
+ if(sh==='e')return`<g transform="rotate(${f(rot||0)} ${f(x)} ${f(y)})"><ellipse ${st} cx="${f(x)}" cy="${f(y)}" rx="${f(s*1.7)}" ry="${f(s*.8)}"/></g>`;
+ if(sh==='p')return`<g transform="rotate(${f(rot||0)} ${f(x)} ${f(y)})"><path ${st} d="M${f(x)} ${f(y-s*1.8)}Q${f(x+s*1.3)} ${f(y)} ${f(x)} ${f(y+s*1.8)}Q${f(x-s*1.3)} ${f(y)} ${f(x)} ${f(y-s*1.8)}Z"/></g>`;
+ if(sh==='c')return`<circle ${st} cx="${f(x)}" cy="${f(y)}" r="${f(s)}"/>`;
+ if(sh==='s')return`<rect ${st} x="${f(x-s)}" y="${f(y-s)}" width="${f(s*2)}" height="${f(s*2)}"/>`;
+ const P=sh==='d'?[[0,-1.6],[1,0],[0,1.6],[-1,0]]:[[0,-1.7],[.4,-.4],[1.7,0],[.4,.4],[0,1.7],[-.4,.4],[-1.7,0],[-.4,-.4]];
+ return`<polygon ${st} points="${P.map(p=>f(x+p[0]*s)+','+f(y+p[1]*s)).join(' ')}"/>`;
+}
+function tree(rec,anim,p){
+ p=p==null?1:p;
+ const sp=SP[rec.species],r=mk(rec.seed),big=rec.rarity==='SSR'||rec.rarity==='UR',D0=big?8:7,D=Math.max(2,Math.round(2+(D0-2)*p));
+ const rr=h=>{const v=Math.sin(h*12.9898+rec.seed%977)*43758.5453;return v-Math.floor(v)};
+ const spread=sp.ang?.5:.32+r()*.3,shrink=.69+r()*.07,L0=(30+r()*8)*(.45+.55*p),tilt=(r()-.5)*.12;
+ let br='',lf='';
+ function g(x,y,a,l,d,h){
+  const x2=x+Math.sin(a)*l,y2=y-Math.cos(a)*l,w=Math.max(.8,d*(sp.thick?1.5:.95));
+  br+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" pathLength="1" stroke="${sp.tr}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" style="animation-delay:${((D-d)*.11).toFixed(2)}s"/>`;
+  if(d<=1){for(let i=0;i<(p<.3?1:3);i++)lf+=leaf(x2+(rr(h*7+i)-.5)*14,y2+(rr(h*7+i+3)-.5)*14,((big?3.5:3)+rr(h*5+i)*3)*(.5+.5*p),sp.lv[Math.floor(rr(h*11+i)*3)],sp.sh,(D*.11+.15+rr(h+i)*.5).toFixed(2));}
+  if(d>0){const j=k=>sp.ang?1:.6+rr(h*3+k)*.8;
+   g(x2,y2,a-spread*j(1),l*shrink,d-1,h*2);g(x2,y2,a+spread*j(2),l*shrink,d-1,h*2+1);
+   if(d>3&&rr(h*13)<.3)g(x2,y2,a+(rr(h*17)-.5)*.3,l*shrink*.85,d-2,h*3+5);}
+ }
+ g(100,188,tilt,L0,D-1,1);
+ let bg='';
+ if(sp.bg)bg+=`<rect width="200" height="200" rx="14" fill="${sp.bg}"/>`;
+ if(sp.stars)for(let i=0;i<22;i++)bg+=`<circle cx="${(rr(i*3+500)*200).toFixed(0)}" cy="${(rr(i*3+501)*150).toFixed(0)}" r="${(.4+rr(i*3+502)*.9).toFixed(1)}" fill="#fff" opacity=".7"/>`;
+ if(sp.glow&&rec.rarity!=='N'&&rec.rarity!=='R')bg+=`<circle cx="100" cy="90" r="84" fill="${sp.glow}" opacity=".16"/>`+(rec.rarity==='UR'?`<circle cx="100" cy="90" r="64" fill="${sp.glow}" opacity=".14"/>`:'');
+ bg+=`<ellipse cx="100" cy="190" rx="52" ry="5" fill="${sp.bg?'#fff':'currentColor'}" opacity=".12"/>`;
+ return`<svg class="${anim?'a':''}" viewBox="0 0 200 200" aria-label="${esc(sp.n)}">${bg}${br}${lf}</svg>`;
+}
+
+const fmtDate=iso=>new Date(iso).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+const unc=['Low','Medium','High'];
+function head(){
+ const st=stage(S.nut),pc=st.next?Math.min(100,(S.nut-st.from)/(st.next-st.from)*100):100;
+ return`<div class="top"><b class="logo">Project Seed</b><div style="display:flex;gap:10px;align-items:center"><button class="link" style="margin:0" data-a="cfg">Settings</button><div class="tabs"><button data-a="tab" data-t="today" class="${tab==='today'?'on':''}">Today</button><button data-a="tab" data-t="tasks" class="${tab==='tasks'?'on':''}">Tasks${shN()?' '+shN():''}</button><button data-a="tab" data-t="forest" class="${tab==='forest'?'on':''}">Forest ${S.forest.length}</button></div></div></div>
+ <div class="mut">Ultimate Tree · ${st.name} · Nutrients ${S.nut}${st.next?' / '+st.next:''}</div><div class="bar"><i style="width:${pc}%"></i></div>`;
+}
+function recCard(r){if(r.look)return kindCard(r);return`<div class="card"><h3>${fmtDate(r.date)} · Nutrients +${r.nut}</h3><p><b>${esc(r.title)}</b></p><p class="mut" style="margin:0">“${esc(r.note)}”</p></div>`}
+function treeHead(r){return`<p style="text-align:center;margin:4px 0 0"><span class="badge ${r.rarity}">${r.rarity} ${RAR[r.rarity]}</span>${treeName(r)}${r.look?' · '+stg(r):''}</p>`}
+
+const prog=r=>Math.min(1,r.e/TREE_CFG.need[r.kind]);
+const stg=r=>{const p=prog(r);if(p>=1)return'Mature';let n='';TREE_CFG.stages.forEach(x=>{if(p>=x[0])n=x[1]});return n};
+const treeName=r=>r.look?(r.kind==='growth'?'Growth Tree':'Turning Tree'):SP[r.species].n;
+function drawTree(r,a,p){return r.look?treeV2(r,a,p==null?prog(r):p):tree(r,a,p)}
+function rollLook(kind){const b=TREE_CFG.bias[kind],pk=a=>a[Math.floor(Math.random()*a.length)],rn=()=>Math.floor(Math.random()*6);
+ const L={trunk:rn(),leaf:rn(),shape:Math.floor(Math.random()*5),form:pk(b.form),crown:pk(b.crown),dist:pk(b.dist)};
+ if(L.crown===3&&L.form===5)L.form=0;if(L.dist===3&&L.crown===0)L.crown=4;return L}
+function newTree(kind,e,note){return{id:Date.now().toString(36)+kind[0],seed:(Math.random()*4294967296)>>>0,kind,look:rollLook(kind),rarity:roll('mid')[0],date:new Date().toISOString(),e,n:1,last:note,g:S.goal,done:false}}
+
+function addEnergy(kind,x,note){const ids=[];if(!(x>0))return ids;
+ const NEED=TREE_CFG.need[kind],SP0=Math.ceil(NEED*TREE_CFG.sprout);let left=x,first=true;
+ while(left>0){
+  let tr=S.forest.find(t=>t.id===S.live[kind]);
+  if(tr){const use=Math.min(NEED-tr.e,left);tr.e+=use;left-=use;if(first){tr.n=(tr.n||1)+1;tr.last=note;first=false}
+   if(tr.e>=NEED){tr.done=true;S.live[kind]=null;ids.push(tr.id)}}
+  else{S.en[kind]+=left;left=0;
+   if(S.en[kind]>=SP0){tr=newTree(kind,S.en[kind],note);S.forest.push(tr);S.live[kind]=tr.id;S.en[kind]=0;ids.push(tr.id)}}
+ }
+ return ids}
+function treeV2(rec,anim,p){
+ const SHP=['c','e','p','d','t'][rec.look.shape==null?rec.seed%5:rec.look.shape];const C=TREE_CFG,L=rec.look,big=rec.rarity==='SSR'||rec.rarity==='UR',D0=big?8:7,D=Math.max(2,Math.round(2+(D0-2)*p));
+ const rr=h=>{const v=Math.sin(h*12.9898+rec.seed%977)*43758.5453;return v-Math.floor(v)};
+ const[spread,shrink]=[[.55,.72],[.25,.8],[.95,.6],[.17,.75],[.6,.7],[.8,.78]][L.crown];
+ const bias=L.dist===3?.22:0,jit=k=>L.dist===4||L.crown===3?1:L.crown===4?.3+rr(k)*1.4:.6+rr(k)*.8;
+ const tc=C.trunk[L.trunk],lc=C.leaf[L.leaf],L0=(32+rr(1)*6)*(.45+.55*p),nl=p<.4?2:p<.6?3:[6,3,4,4,4,5][L.dist];
+ let br='',lf='';
+ function g(x,y,a,l,d,h,lv){
+  const x2=x+Math.sin(a)*l,y2=y-Math.cos(a)*l,w=Math.max(.8,d*1.15);
+  br+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" pathLength="1" stroke="${tc}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" style="animation-delay:${((D-d)*.11).toFixed(2)}s"/>`;
+  if(d<=1||(L.dist===2&&d===3))for(let i=0;i<nl;i++)lf+=leaf(x2+(rr(h*7+i)-.5)*14,y2+(rr(h*7+i+3)-.5)*14,((big?4.5:4)+rr(h*5+i)*3.5)*(.6+.4*p),lc[Math.floor(rr(h*11+i)*2)],SHP,(D*.11+.15+rr(h+i)*.5).toFixed(2),rr(h*3+i+9)*180-90);
+  if(d<=0)return;
+  if(lv<2){
+   if(L.form===3&&lv===1){g(x2,y2,a-.4,l*.9,d-1,h*2,lv+1);g(x2,y2,a+.35,l*.9,d-1,h*2+1,lv+1)}
+   else g(x2,y2,a+[0,.1,.16,0,0,lv?-.4:.4][L.form],l*.92,d-1,h*2,lv+1);
+   return}
+  g(x2,y2,a-spread*jit(h*3+1)+bias,l*shrink,d-1,h*2,lv+1);g(x2,y2,a+spread*jit(h*3+2)+bias,l*shrink,d-1,h*2+1,lv+1);
+  if(d>3&&rr(h*13)<.3)g(x2,y2,a+(rr(h*17)-.5)*.3+bias,l*shrink*.85,d-2,h*3+5,lv+1);
+ }
+ if(L.form===4){g(94,188,-.14,L0*.9,D-1,1,0);g(106,188,.14,L0*.8,D-1,7,0)}else g(100,188,[0,.04,.3,0,0,0][L.form],L0,D-1,1,0);
+ let bg='';
+ if(rec.rarity==='SR'||big)bg+=`<circle cx="100" cy="90" r="84" fill="${lc[0]}" opacity=".15"/>`+(rec.rarity==='UR'?`<circle cx="100" cy="90" r="64" fill="${lc[0]}" opacity=".13"/>`:'');
+ bg+=`<ellipse cx="100" cy="190" rx="52" ry="5" fill="currentColor" opacity=".12"/>`;
+ return`<svg class="${anim?'a':''}" viewBox="0 0 200 200" aria-label="${rec.kind==='growth'?'Growth Tree':'Turning Tree'}">${bg}${br}${lf}</svg>`;
+}
+function kindCard(r){return`<div class="card"><h3>${fmtDate(r.date)}${r.done?' · Mature':''}</h3><p style="margin:0">${r.merged?'Merged from 9 '+RAR[r.from]+' trees: '+treeName(r):'Grown through '+r.n+' actions: '+treeName(r)}${r.last?`. Latest: "${esc(r.last)}"`:''}</p></div>`}
+function growCard(G){const g=G.g|0,t=G.t|0;
+ const live=['growth','turning'].map(k=>S.forest.find(x=>x.id===S.live[k])).filter(Boolean);
+ const txt=!g&&!t?'No new tree is growing this time. Your experience is recorded, and that’s perfectly fine.':`This experience gave ${g?'the Growth Tree':''}${g&&t?' and ':''}${t?'the Turning Tree':''} a little nourishment.`;
+ return`<div class="card" style="margin-top:22px"><p style="margin:0">${txt}</p></div>${live.length?`<div class="grid" style="grid-template-columns:repeat(2,1fr)">${live.map(x=>`<div style="text-align:center">${drawTree(x,false)}<span class="mut">${treeName(x)} · ${stg(x)}</span></div>`).join('')}</div>`:''}`}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mkItem=(type,state,data)=>({id:uid(),type,state,g:(data&&data.g)||S.goal,at:Date.now(),data});
+let rmArm=null;
+const shN=()=>S.shelf.filter(x=>x.g===S.goal).length;
+const focusBar=()=>shN()?`<button class="pill" data-a="tab" data-t="tasks">${shN()} more on your task shelf</button>`:'';
+
+function parkFocus(state){const st=state||'paused',dr=noteDraft;
+ if(S.big){const it=mkItem('big',st,S.big);if(S.phase==='big')it.draft=dr;S.shelf.push(it);S.big=null}
+ if(S.task){const it=mkItem('task',st,S.task);if(S.phase!=='big')it.draft=dr;S.shelf.push(it);S.task=null}
+ noteDraft=''}
+function focusItem(id){const it=S.shelf.find(x=>x.id===id);if(!it)return;
+ S.shelf=S.shelf.filter(x=>x.id!==id);parkFocus();
+ if(it.type==='big'){S.big=it.data;S.phase='big'}else{S.task=it.data;S.phase='task'}
+ noteDraft=it.draft||'';S.inv=null;S.idle=false;S.msg='';tab='today';err='';save();render()}
+function itemRow(it){const d=it.data,big=it.type==='big';
+ return`<div class="card row"><div><span class="st ${it.state}"></span><b>${esc(d.title)}</b><div class="mut">${big?`Big task · done ${d.i}/${d.cps.length}`:`About ${esc(d.minutes)} min`}${d.src==='own'||d.own?' · Self-planned':''}</div></div><div class="acts"><button class="link" data-a="switchTo" data-id="${it.id}">${it.state==='todo'?'Start':'Resume'}</button><button class="wrap in" data-a="menu" data-id="${it.id}">Wrap up</button></div></div>`}
+function tasksView(){
+ const sh=S.shelf.filter(x=>x.g===S.goal),b=S.phase==='big'&&S.big,t=S.phase==='task'&&S.task,
+  grp=(st,name)=>{const l=sh.filter(x=>x.state===st);return l.length?`<h3 class="gh">${name}</h3>`+l.map(itemRow).join(''):''},
+  dn=S.hist.filter(x=>x.g===S.goal).slice(-5).reverse();
+ return`<h2 style="margin-top:22px">Tasks</h2><p class="mut">Focus on one thing at a time. The rest wait here, and their progress is kept.</p>
+ ${b||t?`<div class="card row"><div><span class="st doing"></span><b>${esc(b?S.big.title:S.task.title)}</b><div class="mut">In progress · ${b?`Big task · done ${S.big.i}/${S.big.cps.length}`:'Current focus'}</div></div><div class="acts"><button class="link" data-a="goToday">Go back</button><button class="wrap in" data-a="menu" data-id="focus">Wrap up</button></div></div>`:'<div class="card"><p class="mut" style="margin:0">Nothing is in progress right now.</p></div>'}
+ ${grp('todo','To do')}${grp('paused','Set aside')}
+ ${dn.length?`<h3 class="gh">Recently done</h3>`+dn.map(x=>`<div class="card row"><div><span class="st done"></span>${esc(x.title)}</div></div>`).join(''):''}
+ <button class="btn ghost" data-a="own">+ Add my own task</button><button class="btn ghost" data-a="bigNew">+ Add a big task</button>`}
+
+function menuTarget(){if(!menu)return null;
+ if(menu.id==='focus'){if(S.phase==='big'&&S.big)return{title:S.big.title,big:true,focus:true};if(S.task)return{title:S.task.title,big:false,focus:true};return null}
+ const it=S.shelf.find(x=>x.id===menu.id);return it?{title:it.data.title,big:it.type==='big',focus:false,it}:null}
+function menuHtml(){const m=menuTarget();if(!m){menu=null;return''}
+ const hd=`<div class="sheet-bg" data-a="menuClose"></div><div class="sheet"><p class="mut" style="margin:0 0 4px">${esc(m.title)}</p>`,cancel='<button class="link" data-a="menuClose" style="margin:12px 0 0">Cancel</button></div>';
+ if(menu.step==='switch'){
+  const others=S.shelf.filter(x=>x.g===S.goal&&x.id!==menu.id);
+  return hd+`<p style="margin:6px 0 0"><b>End and switch to: </b></p><p class="mut" style="margin:2px 0 0">${m.big?'This ends the whole big task. Finished milestones and nutrients already earned are kept.':'This task will not come back. Nothing is settled and nothing is deducted.'}</p>`
+   +others.map(x=>`<button class="opt" data-a="mSwitch" data-to="${x.id}"><b>${esc(x.data.title)}</b><span>${x.type==='big'?'Big task':'Tasks'} · ${x.state==='todo'?'To do':'Set aside'}</span></button>`).join('')
+   +'<button class="opt" data-a="mSwitch" data-to="new"><b>Let AI give me a new task</b></button><button class="opt" data-a="mSwitch" data-to="own"><b>I’ll decide</b></button><button class="opt" data-a="mSwitch" data-to="keep"><b>Just end it, no switch</b></button>'+cancel}
+ const paused=!m.focus&&m.it.state==='paused';
+ return hd+`<button class="opt" data-a="mDone"><b>✓ Complete</b><span>${m.big?'Finish the current step (milestone) and settle this growth for real':'Write what you did, and settle this growth for real'}</span></button><button class="opt" data-a="mPause" ${paused?'disabled':''}><b>⏸ Pause</b><span>${paused?'Already paused':'Move it to the task shelf; progress and draft are kept'}</span></button><button class="opt" data-a="mEnd"><b>⇄ End and switch</b><span>Stop this task and move on to something else</span></button>`+cancel}
+function idleView(){return`<h2 style="margin-top:30px">What would you like to do?</h2><p class="mut">Nothing is in progress. You can return to something you set aside, or ask me for a new one.</p>${shN()?'<button class="btn" data-a="tab" data-t="tasks">Open task shelf</button>':''}<button class="btn ${shN()?'ghost':''}" data-a="newOne">Give me a new task</button><button class="btn ghost" data-a="own">I’ll decide</button>`}
+const topBack=a=>`<button class="link" data-a="${a}" style="margin:14px 0 0;display:block">← Back</button>`;
+const NEXT={N:'R',R:'SR',SR:'SSR',SSR:'UR'};
+const mergeable=r=>!r.hid&&NEXT[r.rarity]&&(!r.look||r.done);
+const pileN=r=>1+S.forest.filter(x=>x.into===r.id).length;
+function mergeHint(){const c={};S.forest.forEach(r=>{if(mergeable(r))c[r.rarity]=(c[r.rarity]||0)+1});
+ if(mergeMsg)return`<p class="mut err" style="margin:14px 0 0">${mergeMsg}</p>`;
+ return Object.values(c).some(n=>n>=2)||S.forest.some(r=>!r.hid&&pileN(r)>1)?'<p class="mut" style="margin:14px 0 0">Press and hold a tree, then drag it onto another tree of the same tier. 9 trees of the same tier can be merged into one tree of a higher tier.</p>':''}
+
+function absorb(aId,bId){const a=S.forest.find(x=>x.id===aId),b=S.forest.find(x=>x.id===bId);if(!a||!b||a===b)return;
+ if(!mergeable(a)||!mergeable(b))mergeMsg='Trees that are still growing can’t be merged yet.';
+ else if(pileN(a)>1)mergeMsg='Drag a single tree onto the pile.';
+ else if(a.rarity!==b.rarity)mergeMsg='Only trees of the same tier can be merged.';
+ else{a.hid=true;a.into=b.id;mergeMsg='';save();
+  if(pileN(b)>=9){mergeId=b.id;render();setTimeout(()=>doMerge(b.id),1300);return}}
+ render();if(mergeMsg)setTimeout(()=>{mergeMsg='';render()},2500)}
+function doMerge(bid){const b=S.forest.find(x=>x.id===bid);if(!b)return;mergeId=null;
+ const ids=new Set(S.forest.filter(x=>x.into===bid).map(x=>x.id).concat(bid));
+ S.forest=S.forest.filter(x=>!ids.has(x.id));
+ const kind=Math.random()<.5?'growth':'turning',t=newTree(kind,TREE_CFG.need[kind],'');
+ t.rarity=NEXT[b.rarity];t.done=true;t.merged=9;t.from=b.rarity;t.n=9;t.last='';
+ S.forest.push(t);justMerged=t.id;sel=t.id;tab='forest';save();render()}
+function bigSVG(i){
+ const h=(S.bigSeed||0)%360,c=`hsl(${h} 42% 52%)`,c2=`hsl(${h} 38% 42%)`,t='#7a5636';
+ const L=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,P=(d,w)=>`<path d="${d}" stroke="${t}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+ let b;
+ if(i===0)b=`<ellipse cx="100" cy="172" rx="14" ry="7" fill="${t}"/>`;
+ else if(i===1)b=`<path d="M100 176V140" stroke="${c2}" stroke-width="3" stroke-linecap="round" fill="none"/>`+L(92,138,7,c)+L(108,134,7,c);
+ else if(i===2)b=P('M100 176V112',4)+L(88,128,10,c)+L(112,120,10,c)+L(94,106,10,c2)+L(108,104,9,c);
+ else if(i===3)b=P('M100 176V100',8)+L(100,84,36,c)+L(78,100,22,c2)+L(124,100,22,c2);
+ else b=P('M100 178V96M100 130L76 108M100 124L126 102',12)+L(100,64,44,c)+L(64,92,28,c2)+L(138,90,30,c2)+L(100,98,24,c);
+ return`<svg viewBox="0 0 200 200" style="max-width:160px;width:100%"><ellipse cx="100" cy="178" rx="60" ry="6" fill="currentColor" opacity=".1"/>${b}</svg>`}
+function bigCard(){const st=stage(S.nut),pr=Math.min(1,S.nut/TOTAL),h=S.bigSeed%360;
+ SP.ult={n:'Ultimate Tree',tr:'#7a5636',lv:[`hsl(${h} 42% 52%)`,`hsl(${h} 40% 46%)`,`hsl(${h} 46% 58%)`],sh:'c'};
+ const svg=S.nut<12?bigSVG(0):tree({seed:S.bigSeed*7919+13,species:'ult',rarity:'N'},false,Math.pow(pr,.6));
+ return`<div class="card" style="text-align:center"><h3>Ultimate Tree · ${st.name} · ${(pr*100).toFixed(1)}%</h3><div style="max-width:250px;margin:0 auto">${svg}</div><p class="mut" style="margin:0">Nutrients ${S.nut}${st.next?' / '+st.next:''}. Every action helps it grow a little, and it never withers.</p>${S.hist.length?'<button class="btn ghost" data-a="log">Growth log</button>':''}</div>`}
+function logView(){const h=S.hist;
+ return topBack('logback')+`<h2 style="margin-top:12px">Growth log</h2><p class="mut">${h.length} actions · forest has ${S.forest.filter(x=>!x.hid).length} trees</p>${h.slice().reverse().map(x=>`<div class="card"><h3>${x.d?fmtDate(new Date(x.d).toISOString())+' · ':''}${esc(x.g||'')}</h3><p style="margin:0 0 6px"><b>${esc(x.title)}</b></p><p class="mut" style="margin:0">“${esc(x.note)}”</p></div>`).join('')}<button class="btn" data-a="export">Export as text</button><button class="btn ghost" data-a="logback">Back to forest</button>`}
+function ownView(){return topBack('ownBack')+`<h2 style="margin-top:12px">What do you want to do?</h2><p class="mut">Write down the next step you want to take. Anything goes, exploring counts too, and it needn’t relate to your long-term goal. I’ll turn it into steps, and it’s yours to do or not.</p><textarea id="own" placeholder="e.g. Sketch my idea on one page and send it to a friend">${esc(ownDraft)}</textarea>${err?`<p class="err" style="margin-top:12px">${esc(err)}</p>`:''}<button class="btn" id="ownGo" data-a="ownGo" ${ownDraft.trim().length<4?'disabled':''}>Let AI organize it</button><button class="btn ghost" id="ownLater" data-a="ownGo" data-later="1" ${ownDraft.trim().length<4?'disabled':''}>Add to to-do</button><button class="link" data-a="ownBack" style="margin-top:8px">Back</button>`}
+async function exportMD(){
+ const txt=`# Project Seed Growth log\n\nActions ${S.hist.length} · forest ${S.forest.length} trees\n\n`+S.hist.map(x=>`- ${x.d?fmtDate(new Date(x.d).toISOString())+'|':''}${x.g||''}|${x.title}|${x.note}`).join('\n');
+ try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:'project-seed-log.md',data:txt});return}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/markdown'}));a.download='project-seed-log.md';a.click()}catch(e){}
+}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())}
+function dl(name,txt,type){try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:type||'text/plain'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);return true}catch(e){return false}}
+async function exportJSON(){
+ const txt=JSON.stringify({app:'project-seed',format:1,at:new Date().toISOString(),state:S},null,1),name='project-seed-backup-'+stamp()+'.json';
+ try{const d=window.claude&&await window.claude.use('downloads');if(d){await d.save({filename:name,data:txt});return}}catch(e){}
+ if(!dl(name,txt,'application/json')){err='Couldn’t create the backup file in this browser.';render()}
+}
+function importPick(){let i=document.getElementById('impfile');
+ if(!i){i=document.createElement('input');i.type='file';i.id='impfile';i.accept='application/json,.json,text/plain';i.style.display='none';document.body.appendChild(i);
+  i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)readBackup(f)})}
+ i.click()}
+function readBackup(f){const r=new FileReader();
+ r.onerror=()=>{err='Couldn’t read that file.';render()};
+ r.onload=()=>{
+  try{
+   const j=JSON.parse(String(r.result)),st=j&&j.state?j.state:j;
+   if(!st||typeof st!=='object'||!Array.isArray(st.forest)||!Array.isArray(st.hist)||typeof st.goal!=='string')throw 0;
+   if(!confirm('Replace everything on this device with this backup?'))return;
+   S=st;hydrate();window._sf=0;save();
+   busy='';err='';menu=null;sel=null;showCfg=false;showLog=false;tab='today';
+   goalDraft='';noteDraft='';ownDraft='';
+   render();tick();
+  }catch(e){err='That file doesn’t look like a Project Seed backup.';render()}};
+ r.readAsText(f)}
+function bigNewView(){return topBack('bigBack')+`<h2 style="margin-top:12px">Want to finish something big?</h2><p class="mut">Write it down, or let AI suggest one based on your direction. I’ll split it into a few milestones: each time you finish one, the tree grows a bit, so you can see how far you’ve come. Complete them all for a chance at a Legendary or Mythical tree.</p><textarea id="bigIn" placeholder="e.g. Build my first product prototype and let 3 people try it"></textarea>${err?`<p class="err" style="margin-top:12px">${esc(err)}</p>`:''}<button class="btn" data-a="bigGo">Split into milestones</button><button class="btn ghost" data-a="bigGo" data-ai="1">Let AI suggest one</button><button class="btn ghost" data-a="bigGo" data-later="1">Add to to-do</button><button class="link" data-a="bigBack" style="margin-top:8px">Back</button>`}
+function bigView(){const b=S.big,n=b.cps.length,c=b.cps[b.i],pg=b.i/n;
+ return`${focusBar()}<p class="mut" style="margin:18px 0 0">Big task · done ${b.i}/${n}</p><div class="hrow"><h2>${esc(b.title)}</h2><button class="wrap in" data-a="menu" data-id="focus">Wrap up</button></div>
+ <div class="stage">${tree({seed:b.seed,species:'oak',rarity:'N'},true,.15+.85*pg)}</div>
+ <div class="bar"><i style="width:${pg*100}%"></i></div>
+ ${b.last?`<div class="card"><h3>Feedback just now</h3><p style="margin:0;white-space:pre-wrap">${esc(b.last)}</p></div>`:''}
+ <div class="card"><h3>Milestone ${b.i+1} / ${n}</h3><p><b>${esc(c.t)}</b></p><div class="meta"><span>About ${esc(c.min)} min</span></div><ol>${c.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="done"><span class="mut">Done when</span><br>${esc(c.done)}</div></div>
+ ${err?`<p class="err">${esc(err)}</p>`:''}<p class="mut${noteNudge?' nudge':''}" style="margin-bottom:6px">When you finish, write one line: what you did and what you found.</p>
+ <textarea id="note" style="min-height:76px">${esc(noteDraft)}</textarea><button class="btn" id="fin" data-a="bigDone" ${noteDraft.trim().length<4?'disabled':''}>Complete this step</button>
+ <div style="margin-top:10px"><button class="link" data-a="bigDrop">Set aside, do something else</button></div>`}
+function cfgView(){return topBack('closecfg')+`<h2 style="margin-top:12px">Settings</h2><div class="card"><h3>Autonomy mode</h3><p style="margin:0 0 12px">When on, I’ll occasionally invite you to design your next step yourself, instead of arranging it every time. You can turn it off any time, or ask me for clear instructions any time. Turning it off doesn’t erase the path you’ve walked.</p><button class="btn ${S.autoOn?'ghost':''}" style="margin-top:0" data-a="autoToggle">${S.autoOn?'Turn off autonomy mode':'Turn on autonomy mode'}</button><p class="mut" style="margin:12px 0 0">${esc(AUTO.tips[tipI])}</p></div>`+(STANDALONE?aiView():'<button class="link" data-a="closecfg" style="margin-top:12px">Back</button>')+backupCard()}
+function backupCard(){const kb=Math.max(1,Math.round(JSON.stringify(S).length/1024));
+ return `<div class="card"><h3>Backup</h3><p class="mut" style="margin:0 0 12px">Everything lives only in this browser’s storage. Export a backup before clearing site data or switching phones, and import it on the new one.</p><button class="btn ghost" style="margin-top:0" data-a="exportData">Export backup (JSON)</button><button class="btn ghost" data-a="importData">Import a backup</button><p class="mut" style="margin:10px 0 0">${S.hist.length} actions · ${S.forest.length} trees · about ${kb} KB</p></div>`}
+function aiView(){
+ const c=CFG,d=DEF[c.type]||DEF.openai;
+ const opts=[['openai','OpenAI-compatible (OpenAI, DeepSeek, Kimi, Qwen, OpenRouter, etc.)'],['anthropic','Anthropic (Claude)'],['gemini','Google Gemini']];
+ return`<h2 style="margin-top:28px">AI Settings</h2><p class="mut">Your key is stored only in this device’s browser. Requests go straight from the browser to the service you choose, nowhere else.</p><p class="mut">Security note: the key is currently stored in plain text in the browser’s localStorage, which is only suitable for personal testing. Before any public release, switch to a backend proxy or per-user secure storage; the front end must never hold the key.</p>
+ <div class="card"><label for="ptype">Provider</label><select id="ptype">${opts.map(o=>`<option value="${o[0]}" ${c.type===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <label for="pbase">API address</label><input id="pbase" value="${esc(c.base||d.base)}" autocapitalize="off" spellcheck="false">
+ <label for="pmodel">Model name</label><input id="pmodel" value="${esc(c.model||d.model)}" autocapitalize="off" spellcheck="false">
+ <label for="pkey">API Key</label><input id="pkey" type="password" autocomplete="off" value="${esc(c.key)}"></div>
+ <button class="btn" data-a="savecfg">Save</button><button class="btn ghost" data-a="testcfg">Test connection</button>
+ <p id="cfgmsg" class="mut" style="margin-top:12px;min-height:1.6em"></p>
+ <button class="link" data-a="clearcfg">Clear key</button><button class="link" data-a="closecfg">Back</button>`;
+}
+function view(){
+ if(showCfg)return cfgView();
+ if(tab==='tasks')return tasksView();
+ if(tab==='forest'){
+  if(sel){const r=S.forest.find(x=>x.id===sel);if(r)return topBack('close')+`<div class="stage">${justMerged===r.id?drawTree(r,true):drawTree(r,false)}</div>${treeHead(r)}${recCard(r)}${pileN(r)>1?`<button class="btn ghost" data-a="unpile" data-id="${r.id}">Split this pile (${pileN(r)}/9)</button>`:''}<button class="btn ghost" data-a="close">Back to forest</button>`}
+  if(showLog)return logView();
+  if(!S.forest.length)return bigCard()+`<div class="load" style="padding:40px 0">The forest is still empty.<br>Complete your first action to plant your first tree.</div>`;
+  return bigCard()+mergeHint()+`<div class="grid" id="fgrid">${S.forest.slice().reverse().filter(r=>!r.hid).map(r=>{const k=pileN(r);return`<button class="${mergeId===r.id?'merge':''}" data-a="open" data-id="${r.id}"><b>${r.look?stg(r):r.rarity}</b>${drawTree(r,false)}${k>1?`<i class="pile">${k}/9</i>`:''}</button>`}).join('')}</div>`;
+ }
+ if(busy)return`<div class="load"><div class="dot"></div>${esc(busy)}</div>`;
+ if(S.phase==='big'&&!S.big)S.phase='task';
+ if(S.phase==='own')return ownView();
+ if(S.phase==='bigNew')return bigNewView();
+ if(S.phase==='big')return bigView();
+ const fail=err?`<div class="card err">${esc(err)}<button class="btn ghost" data-a="retry">Try again</button></div>`:'';
+ if(S.phase==='goal'||!S.goal)return`<h1>Where do you want to go?</h1><p class="mut">No plan needed, just a rough direction. I’ll find the first small step.</p>
+  <textarea id="goal" placeholder="e.g. I want to become a more creative person">${esc(goalDraft||S.goal)}</textarea>
+  <div class="chips">${['I want to learn psychology','I want to improve my English','I want to build my own AI product'].map(t=>`<button class="chip" data-a="chip" data-t="${t}">${t}</button>`).join('')}</div>
+  <button class="btn" id="go" data-a="start" ${(goalDraft||S.goal).trim().length<2?'disabled':''}>Start</button>`;
+ if(S.phase==='task'){
+  if(!S.task)return fail||(S.idle?idleView():S.inv&&!S.want?inviteView():'');
+  const t=S.task;
+  return`${focusBar()}${nudgeCard()}${t.back?`<p class="mut" style="margin:18px 0 0">Last time you got to: ${esc(t.back)}. Just one small step today is enough.</p>`:''}${S.msg?`<p class="mut" style="margin:18px 0 0">${esc(S.msg)}</p>`:''}<p class="mut" style="margin:18px 0 0">Action #${String(GH().length+1).padStart(3,'0')} · Direction: ${esc(S.goal)}</p>
+  <div class="card"><button class="wrap" data-a="menu" data-id="focus">Wrap up</button><h2 style="padding-right:72px">${esc(t.title)}</h2>
+  <div class="meta"><span>About ${esc(t.minutes)} min</span><span>${t.size==='mid'?'Medium':'Micro'}Tasks</span>${t.own?'<span>Self-planned · Nutrients ×1.5</span>':''}</div>
+  ${t.why?`<p class="mut" style="margin:0 0 10px">Why this step: ${esc(t.why)}</p>`:''}<ol>${t.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  <div class="done"><span class="mut">Done when</span><br>${esc(t.done)}</div>${t.hint?`<p class="mut" style="margin:14px 0 0">Gentle heads-up (ignore if you like): ${esc(t.hint)}</p>`:''}</div>
+  ${evCard(t)}${fail}<p class="mut${noteNudge?' nudge':''}" style="margin-bottom:6px">When you finish, write one line: what you did and what you found.</p>
+  <textarea id="note" style="min-height:76px">${esc(noteDraft)}</textarea>
+  <button class="btn" id="fin" data-a="done" ${noteDraft.trim().length<4?'disabled':''}>Done</button>
+  <div style="margin-top:10px"><button class="link" data-a="stuck">Stuck</button><button class="link" data-a="parkNow">Set aside</button><button class="link" data-a="bigNew">Big task</button><button class="link" data-a="own">I’ll decide</button>${lvEff()>0?'<button class="link" data-a="clear">Give me clear instructions</button>':''}<button class="link" data-a="regen">Another one</button><button class="link" data-a="newgoal">Change direction</button></div>`;
+ }
+ const r=S.forest.find(x=>x.id===S.cur),G=S.gain||{};
+ if(S.phase==='fb')return`<div class="card" style="margin-top:22px"><h3>Honest feedback</h3><p style="margin:0;white-space:pre-wrap">${esc(S.fb)}</p></div>
+  <button class="btn" data-a="reveal">${r?'See what grew':'Resume'}</button>`;
+ const top=r?`<div class="stage">${growing?drawTree(r,false,.08):drawTree(r,true)}</div>${treeHead(r)}${recCard(r)}`:growCard(G);
+ return top+`<p class="mut" style="text-align:center;margin-top:14px">Ultimate Tree has grown to ${(Math.min(1,S.nut/TOTAL)*100).toFixed(1)}%</p>
+  <button class="btn" data-a="next">Next</button><button class="btn ghost" data-a="tab" data-t="forest">Visit the forest</button>`;
+}
+function storeWarn(){if(!window._sf)return'';
+ const full=window._sf===1,kb=Math.max(1,Math.round(JSON.stringify(S).length/1024));
+ return `<div class="card" style="border-color:#b4443a"><b style="color:#b4443a">${full?'Changes aren’t being saved':'Storage is nearly full'}</b><p class="mut" style="margin:6px 0 12px">${full?'Browser storage is full or blocked (private mode?). The newest change may be lost when you close this page.':'Your log is about '+kb+' KB, close to the browser limit. Saving still works, but export a backup.'}</p><button class="btn ghost" style="margin:0" data-a="exportData">Export backup (JSON)</button></div>`}
+let lastSig='';
+function render(){const sig=[showCfg,tab,sel,showLog,S.phase,S.cur,busy?'b':''].join('|');
+ $('#app').innerHTML=storeWarn()+(S.goal||STANDALONE?head():'')+view()+menuHtml();
+ if(sig!==lastSig){lastSig=sig;window.scrollTo(0,0)}}
+// The invitation dice and next-step generation used to live inside render(), so any
+// repaint could fire a request. They now run only from explicit state transitions.
+function tick(){
+ const before=[S.inv,S.phase,S.task,busy,err,tab,S.idle].join('|');
+ if(S.phase==='task'&&!S.task&&S.goal&&S.inv==null)decideInv();
+ if(S.phase==='task'&&!S.task&&!busy&&!err&&tab==='today'&&S.goal&&!S.idle&&!(S.inv&&!S.want)){gen();return}
+ const after=[S.inv,S.phase,S.task,busy,err,tab,S.idle].join('|');
+ if(before!==after)render()}
+
+const GH=()=>S.hist.filter(x=>x.g===S.goal);
+const cl=v=>Math.max(0,Math.min(3,Math.round(Number(v))||0));
+const stIdx=()=>{let i=0;AUTO.levels.forEach((x,k)=>{if(S.ap>=x)i=k});return i};
+const lvEff=()=>S.autoOn?(S.auto.help>0?Math.max(0,stIdx()-1):stIdx()):0;
+const ptsOwn=sc=>sc==null?AUTO.pts.mid:sc>=AUTO.band[1]?AUTO.pts.high:sc>=AUTO.band[0]?AUTO.pts.mid:AUTO.pts.low;
+function gradeAuto(t){if(!S.autoOn||t.pt)return;S.ap+=t.own?ptsOwn(t.sc):AUTO.pts.ai;t.pt=1}
+const invP=()=>{let p=0;AUTO.invite.forEach(x=>{if(S.ap>=x[0])p=x[1]});return p};
+function decideInv(){if(S.inv!=null)return;
+ const ld=(S.hist[S.hist.length-1]||{}).d;
+ if(!S.autoOn||S.explicit||S.auto.help>0||(ld&&Date.now()-ld>7*864e5)){S.inv=false;return}
+ if(S.cool>0){S.cool--;S.inv=false;return}
+ if(S.lastInv){S.lastInv=false;S.inv=false;return}
+ S.inv=Math.random()<invP();S.lastInv=S.inv;if(S.inv)S.hint=AUTO.hints[Math.floor(Math.random()*AUTO.hints.length)]}
+const nudgeDue=()=>!S.autoOn&&S.rounds>=AUTO.nudgeRounds&&(S.nudge.st===''||(S.nudge.st==='later'&&Date.now()-S.nudge.at>AUTO.retryDays*864e5));
+function nudgeCard(){return nudgeDue()?`<div class="card" style="margin-top:18px"><p style="margin:0 0 4px">You’ve been trying things here for a while. Besides letting me plan your next step, you can also try designing actions yourself. Project Seed offers an autonomy mode. You can turn it on any time, or keep things just as they are.</p><p class="mut" style="margin:0 0 4px">${esc(AUTO.tips[tipI])}</p><button class="btn" data-a="autoOn">Turn on autonomy mode</button><button class="btn ghost" data-a="nudgeLater">Not now</button></div>`:''}
+function normTask(t){
+ if(t&&t.task&&typeof t.task==='object')t=t.task;
+ if(!t||typeof t!=='object')throw new Error('bad');
+ const st=Array.isArray(t.steps)?t.steps:typeof t.steps==='string'?t.steps.split(/\n|；|;/):[];
+ const steps=st.map(x=>String(x).replace(/^\s*\d+[.、)]\s*/,'').trim()).filter(Boolean).slice(0,6);
+ const title=String(t.title||'').trim();if(!title||!steps.length)throw new Error('bad');
+ const mi=Number(t.minutes);
+ return{title,steps,minutes:mi>0?Math.round(mi):10,done:String(t.done||'You can say specifically what you did').trim(),size:t.size==='mid'?'mid':'micro',uncertainty:Math.min(3,Math.max(1,Math.round(Number(t.uncertainty))||1)),hint:String(t.hint||'').trim()};
+}
+const evCard=()=>'';
+function inviteView(){return`<h2 style="margin-top:30px">What’s your next step?</h2><p class="mut">${esc(S.hint||AUTO.hints[0])}</p><button class="btn" data-a="own">I’ll decide</button><button class="btn ghost" data-a="want">Give me a suggestion</button><div style="margin-top:8px"><button class="link" data-a="clear">Give me clear instructions</button></div>`}
+async function gen(){
+ busy='Finding a small step for you…';render();
+ const g=GH(),last=S.hist[S.hist.length-1],away=last&&last.d?Math.floor((Date.now()-last.d)/864e5):0,lv=S.explicit?0:lvEff();
+ const style=away>=7?`用户隔了 ${away} 天回来：只给一个 2 分钟内、几乎没有门槛的小任务，不要追问离开的原因。`:['给完整具体的步骤（3–4 步）。','只给 2 步，第二步留一个需要用户自己判断的空白。','steps 只放 1 条提示性的问题，让用户自己决定怎么做；在 hint 里邀请用户自己设计下一步。','给一个开放的方向，steps 只放 1 条，鼓励用户按自己的想法调整。'][lv];
+ const done=g.slice(-15).map(x=>x.title).join('；')||'（还没有）';
+ const recent=g.slice(-4).map(x=>`- ${x.title}｜用户记录：${x.note}`).join('\n')||'（还没有）';
+ try{
+  const raw=await ask(`你是行动引擎。用户的长期方向：${S.goal}\n已完成的行动：${done}\n最近几次的记录：\n${recent}\n\n先在心里判断：用户已经做了什么；当前最主要的障碍是什么；哪些事不需要重复；现在缺的是知识、资源、经验还是方向；上一次行动带来了什么新信息。然后选出当前最值得做的一步，不要机械地把长期目标拆成下一条任务；如果新信息改变了方向，就跟着调整。\n${style}\n要求：足够小、足够具体、可验证，用户不需要再思考怎么执行（需要用户自己思考的部分除外）；micro 为 2–15 分钟，进展顺利时可给 mid（15–30 分钟）。只返回 JSON，不要任何其他文字：{"title":"任务标题","steps":["步骤1","步骤2"],"minutes":数字,"done":"完成标准","size":"micro或mid","uncertainty":1到3的整数,"hint":"可选的一句话，没有就留空","why":"一句话：为什么现在做这一步（针对用户的障碍或新信息）"}`);
+  const t=normTask(raw);t.why=String(raw.why||'').trim();
+  if(away>=7&&last)t.back=last.title;
+  S.task=t;S.inv=null;S.explicit=false;if(S.auto.help>0)S.auto.help--;save();
+ }catch(e){err=errMsg(e,'That didn’t work this time. Please try again.')}
+ busy='';render();
+}
+async function finish(note){
+ const t=S.task;if(!t||busy)return;
+ busy='Reading what you did…';render();
+ let nut=(t.size==='mid'?12:5)+(Number(t.uncertainty)||1)*2+Math.min(5,Math.round((Number(t.minutes)||5)/5));if(t.own)nut=Math.round(nut*1.5);
+ let fb,ge=1,te=0;
+ try{
+  const f=await ask(`你是行动教练。用户的长期方向：${S.goal}\n刚完成的任务：${t.title}${t.own?'（这是用户自己规划的任务）':''}\n完成标准：${t.done}\n用户的记录：${note}\n\n写一段真实反馈（中文，3–4 句）：具体指出用户做了什么、这件事产生了什么价值、距离长期方向又近了什么、为下一步创造了什么条件。要求：不空洞夸奖；不评判做法对错；如果记录显示没做成或走偏了，如实说，并把它当作有用的信息。只返回 JSON：{"feedback":"...","growth":0到3的整数,"turning":0到3的整数}。growth 表示这次经历带来的目标推进、有效行动、能力或知识经验、探索后的积极成果；turning 表示计划变化、意外发现、原有假设被修正、对自己或目标有了新的认识、方向调整。两者独立判断，可以同时有，也可以都为 0，只依据用户记录里的真实内容，不要凑数，也不要在 feedback 里提到这两个数值。`);
+  if(!f||!f.feedback)throw new Error('bad');fb=f.feedback;ge=f.growth==null?1:cl(f.growth);te=cl(f.turning);
+ }catch(e){busy='';err=errMsg(e,'Feedback couldn’t be generated. Your note is still here. Please try again.');render();return}
+ S.nut+=nut;S.hist.push({title:t.title,note,g:S.goal,own:!!t.own,d:Date.now()});
+ S.rounds++;gradeAuto(t);
+ const ids=addEnergy('growth',ge,note).concat(addEnergy('turning',te,note));
+ S.gain={g:ge,t:te,ids};S.cur=ids[0]||null;
+ S.fb=fb;S.phase='fb';S.task=null;noteDraft='';S.msg='';S.inv=null;S.want=false;S.idle=false;save();busy='';render();
+}
+const act={
+ tab:d=>{tab=d.t;sel=null;showLog=false;render()},
+ chip:d=>{$('#goal').value=d.t;goalDraft=d.t;$('#go').disabled=false},
+ start:()=>{const g=$('#goal').value.trim();if(g.length<2)return;
+ if(g!==S.goal&&S.goal)parkFocus();
+ S.goal=g;goalDraft='';S.phase=S.big?'big':'task';S.inv=null;S.want=false;S.idle=false;save();render()},
+ done:()=>{const n=$('#note').value.trim();if(n.length>=4)finish(n)},
+ regen:()=>{S.task=null;S.want=true;save();render()},
+ want:()=>{S.want=true;S.cool=AUTO.cool;render()},
+ switchTo:d=>{if(busy)return;focusItem(d.id)},
+ goToday:()=>{tab='today';render()},
+ menu:d=>{if(busy)return;menu={id:d.id,step:'main'};render()},
+ menuClose:()=>{menu=null;render()},
+ mEnd:()=>{if(menu){menu.step='switch';render()}},
+ mPause:()=>{const m=menu;menu=null;if(!m)return;if(m.id==='focus')act.parkNow();else{const it=S.shelf.find(x=>x.id===m.id);if(it)it.state='paused';save();render()}},
+ mDone:()=>{const m=menu;menu=null;if(!m)return;tab='today';if(m.id!=='focus')focusItem(m.id);else render();
+  const n=$('#note');
+  if(n&&n.value.trim().length>=4)(S.phase==='big'?act.bigDone:act.done)();
+  else{noteNudge=true;render();const t=$('#note');if(t&&t.focus)t.focus()}},
+ mSwitch:d=>{const m=menu;menu=null;if(!m)return;
+  if(m.id==='focus'){if(S.phase==='big'&&S.big)S.big=null;else S.task=null;noteDraft=''}
+  else S.shelf=S.shelf.filter(x=>x.id!==m.id);
+  S.inv=null;S.want=false;S.msg='';
+  if(d.to==='new'){parkFocus();S.phase='task';S.idle=false;tab='today'}
+  else if(d.to==='own'){S.phase='own';tab='today'}
+  else if(d.to==='keep'){if(!S.task&&!S.big){S.phase='task';S.idle=true}}
+  else{focusItem(d.to);return}
+  save();render()},
+ parkNow:()=>{if(busy||(!S.task&&!S.big))return;parkFocus();S.phase='task';S.idle=true;S.msg='';tab='today';save();render()},
+ rmTask:d=>{if(rmArm===d.id){S.shelf=S.shelf.filter(x=>x.id!==d.id);rmArm=null;save()}else rmArm=d.id;render()},
+ autoToggle:()=>{S.autoOn=!S.autoOn;S.inv=null;if(S.autoOn)S.nudge={st:'on',at:Date.now()};save();render()},
+ autoOn:()=>{S.autoOn=true;S.nudge={st:'on',at:Date.now()};S.inv=null;save();render()},
+ nudgeLater:()=>{S.nudge={st:'later',at:Date.now()};save();render()},clear:()=>{S.want=true;S.cool=AUTO.cool;S.explicit=true;S.task=null;render()},
+ newgoal:()=>{if(busy)return;parkFocus();S.phase='goal';goalDraft=S.goal;save();render()},
+ reveal:()=>{S.phase='tree';const r=S.forest.find(x=>x.id===S.cur);growing=!!r;render();
+  if(!r)return;const el=document.querySelector('.stage'),pe=r.look?prog(r):1,ok=()=>S.phase==='tree'&&tab==='today'&&el&&el.isConnected;
+  [.2,.4,.62,.82].forEach((q,i)=>setTimeout(()=>{if(ok())el.innerHTML=drawTree(r,false,q*pe)},(i+1)*550));
+  setTimeout(()=>{growing=false;if(ok())el.innerHTML=drawTree(r,true)},5*550)},
+ bigNew:()=>{err='';S.phase=(S.big&&S.big.g===S.goal)?'big':'bigNew';tab='today';render()},bigBack:()=>{err='';S.phase='task';render()},
+ bigDrop:()=>{if(busy)return;parkFocus();S.phase='task';S.idle=true;S.msg='Big task set aside. Its progress is kept; come back any time from Tasks.';save();render()},
+ newOne:()=>{S.idle=false;render()},
+ bigGo:async d=>{const txt=d.ai?'':$('#bigIn').value.trim();if(!d.ai&&txt.length<4)return;err='';busy='Splitting into milestones…';render();
+  try{const t=await ask(`用户长期方向：${S.goal}\n${txt?'用户想完成的大事：'+txt+'\n另外请评价用户这个想法本身的规划质量（只评规划，不看难度，不看最终能否完成，不要求与长期方向一致；不要为了鼓励而虚高）：在 score 里给 clarity 明确表达、concrete 具体化、feasible 可执行性、realistic 现实性、judgment 个人判断，各 0–20 分':'请根据方向提议一件值得做、需要数天到数周的大事。'}\n把它拆成 4–6 个节点，每个节点是 15–60 分钟内能完成、可验证的一步，节点之间层层递进。不评判用户想法对错。只返回 JSON：{"title":"","why":"这件事的意义，一句话","score":{"clarity":0,"concrete":0,"feasible":0,"realistic":0,"judgment":0},"cps":[{"t":"节点标题","steps":["步骤"],"min":数字,"done":"完成标准"}]}`);
+  if(!t||!t.title||!Array.isArray(t.cps)||t.cps.length<3||t.cps.some(c=>!c.t||!Array.isArray(c.steps)))throw new Error('bad');
+  const src=d.ai?'ai':'own',sc0=t.score;let sc=null;
+  if(src==='own'&&sc0&&typeof sc0==='object')sc=['clarity','concrete','feasible','realistic','judgment'].reduce((a,k)=>a+Math.max(0,Math.min(20,Math.round(Number(sc0[k])||0))),0);
+  const nb={src,sc,g:S.goal,title:t.title,why:t.why||'',cps:t.cps,i:0,seed:(Math.random()*4294967296)>>>0,last:''};
+  if(d.later){S.shelf.push(mkItem('big','todo',nb));S.phase=S.big?'big':'task';S.idle=!S.task&&!S.big;tab='tasks'}else{parkFocus();S.big=nb;S.phase='big';S.idle=false}
+  save()}catch(e){err=errMsg(e,'Couldn’t split it this time. Please try again.')}
+  busy='';render()},
+ bigDone:async()=>{const b=S.big;if(!b||busy)return;const c=b.cps[b.i],note=$('#note').value.trim();if(note.length<4)return;err='';busy='Reading what you did…';render();
+  const last=b.i===b.cps.length-1;let fb,ge=1,te=0;
+  try{const f=await ask(`你是行动教练。用户在完成大型任务「${b.title}」，意义：${b.why}\n刚完成节点 ${b.i+1}/${b.cps.length}：${c.t}（完成标准：${c.done}）\n用户记录：${note}\n${last?'这是最后一个节点，请总结整件大事。':'下一个节点：'+b.cps[b.i+1].t}\n写 2–3 句真实反馈：具体指出做了什么、产生了什么价值、整件大事现在走到哪、为下一步创造了什么条件。不空洞夸奖，不评判对错；记录显示没做成就如实说并当作信息。只返回 JSON：{"feedback":"...","growth":0到3的整数,"turning":0到3的整数}。growth 表示这次经历带来的目标推进、有效行动、能力或知识经验、探索后的积极成果；turning 表示计划变化、意外发现、原有假设被修正、对自己或目标有了新的认识、方向调整。两者独立判断，可以同时有，也可以都为 0，只依据用户记录里的真实内容，不要凑数，也不要在 feedback 里提到这两个数值。`);
+  if(!f||!f.feedback)throw new Error('bad');fb=f.feedback;ge=f.growth==null?1:cl(f.growth);te=cl(f.turning)}catch(e){busy='';err=errMsg(e,'Feedback couldn’t be generated. Your note is still here. Please try again.');render();return}
+  S.nut+=7;S.hist.push({title:b.title+': '+c.t,note,g:b.g||S.goal,own:b.src==='own',d:Date.now()});S.rounds++;if(S.autoOn&&b.src!=='own')S.ap+=AUTO.pts.ai;
+  const ids=addEnergy('growth',ge,note).concat(addEnergy('turning',te,note));noteDraft='';
+  if(!last){b.i++;b.last=fb+'\n\nNutrients +7, and your Ultimate Tree grew a little.';save();busy='';render();return}
+  if(S.autoOn&&b.src==='own'&&!b.pt){S.ap+=ptsOwn(b.sc);b.pt=1}
+  const q=Math.random()*100,k=q<35?'R':q<75?'SR':q<95?'SSR':'UR',pl=POOL[k],sp=pl[Math.floor(Math.random()*pl.length)];
+  const rec={id:Date.now().toString(36),seed:b.seed,species:sp,rarity:k,date:new Date().toISOString(),title:b.title,note:`Completed a big task (${b.cps.length} milestones). ${note}`,nut:37,own:b.src==='own',g:b.g||S.goal};
+  S.nut+=30;S.forest.push(rec);S.miss=0;S.fb=fb+'\n\nThe whole big task is done: milestone nutrients plus a bonus of 30 points all went into your Ultimate Tree.';S.cur=rec.id;S.gain={g:ge,t:te,ids};S.phase='fb';S.big=null;save();busy='';render()},
+ next:()=>{S.phase='task';S.task=null;S.cur=null;save();render()},
+ open:d=>{if(Date.now()-(window._nc||0)<500)return;sel=d.id;render()},close:()=>{sel=null;justMerged=null;render()},
+ unpile:d=>{S.forest.forEach(x=>{if(x.into===d.id){x.hid=false;delete x.into}});save();render()},
+ retry:()=>{err='';render()},
+ log:()=>{showLog=true;render()},logback:()=>{showLog=false;render()},export:()=>exportMD(),exportData:()=>exportJSON(),importData:()=>importPick(),
+ own:()=>{err='';S.phase='own';tab='today';render()},ownBack:()=>{err='';S.phase='task';render()},
+ ownGo:async d=>{const txt=$('#own').value.trim();if(txt.length<4)return;err='';busy='Organizing…';render();
+  try{const raw=await ask(`用户长期方向：${S.goal}\n用户自己设计的下一步：${txt}\n\n请做两件事。\n一、把它整理成行动指令：title 尽量保留用户原意；steps 按用户的做法列 2–4 步；估算 minutes、size（micro 为 30 分钟以内，mid 为更长或更复杂）、uncertainty（1–3）。\n二、评价这个任务本身的设计质量（评设计，不评值不值得，也不是审批）。五项各 0–20 分：clarity 明确表达（用户是否清楚说出了自己想做什么）、concrete 具体化（是否把模糊想法变成了具体行动）、feasible 可执行性（行动本身能否落地）、realistic 现实性（是否考虑了现实条件和现有资源）、judgment 个人判断（是否体现了用户自己的想法和选择）。只评价规划本身的质量：不要把任务难度当作规划质量，也不要考虑它最终会不会完成，一个会失败但规划合理的任务仍可高分；不要求和长期方向一致，探索任务和自主选择同样值得尊重；不要偏爱某一类任务。不要为了鼓励而虚高：描述模糊就给低分，普通任务多在 40–70 分，只有具体、可行、有意义、可验证的才给 80 以上。type：goal 直接服务长期方向，explore 探索类（好奇、观察、尝试），free 其他自主安排；探索任务和目标任务价值同等，不因 type 加减分。若有明显风险，hint 用一句“可能会遇到……”提醒，不下结论，没有就留空。只返回 JSON：{"title":"","steps":[""],"minutes":数字,"done":"完成标准","size":"micro或mid","uncertainty":1到3的整数,"hint":"","type":"goal或explore或free","score":{"clarity":0,"concrete":0,"feasible":0,"realistic":0,"judgment":0}}`);
+  const t=normTask(raw);t.own=true;const sc=raw.score;
+  if(sc&&typeof sc==='object'){const d=['clarity','concrete','feasible','realistic','judgment'].map(k=>Math.max(0,Math.min(20,Math.round(Number(sc[k])||0))));t.sc=d.reduce((a,b)=>a+b,0)}
+  if(d&&d.later){S.shelf.push(mkItem('task','todo',t));S.phase=S.big?'big':'task';S.idle=!S.task&&!S.big;tab='tasks'}else{parkFocus();S.task=t;S.phase='task';S.idle=false}
+  S.inv=null;S.want=false;ownDraft='';S.msg='';save()}catch(e){err=errMsg(e,'Couldn’t organize it this time. Please try again.')}
+  busy='';render()},
+ stuck:async()=>{const t=S.task;if(!t)return;err='';busy='Making it smaller…';render();
+  try{const raw=await ask(`用户长期方向：${S.goal}\n用户觉得这个任务做不下去：${t.title}（步骤：${t.steps.join('；')}）\n\n不要追问原因。把它拆成明显更小的一步：1–5 分钟内能完成，几乎没有门槛，仍然指向同一个方向。只返回 JSON：{"title":"","steps":[""],"minutes":数字,"done":"完成标准","size":"micro","uncertainty":1,"hint":""}`);
+  const n=normTask(raw);n.stk=1;n.own=t.own;n.sc=t.sc;S.task=n;S.inv=null;S.auto.help=2;
+  if(!t.stk)S.nut+=2;S.msg=t.stk?'Here’s a smaller step.':'Being stuck counts as an attempt. Recorded 2 points of nutrients. Here’s a smaller step.';save()}catch(e){err=errMsg(e,'Couldn’t split it this time. Please try again.')}
+  busy='';render()},
+ cfg:()=>{showCfg=true;tipI=Math.floor(Math.random()*10);render()},closecfg:()=>{showCfg=false;render()},
+ savecfg:()=>{CFG={type:$('#ptype').value,base:$('#pbase').value.trim(),model:$('#pmodel').value.trim(),key:$('#pkey').value.trim()};try{localStorage.setItem('seedcfg',JSON.stringify(CFG))}catch(e){}$('#cfgmsg').textContent='Saved.'},
+ clearcfg:()=>{CFG.key='';try{localStorage.setItem('seedcfg',JSON.stringify(CFG))}catch(e){}$('#pkey').value='';$('#cfgmsg').textContent='Key cleared.'},
+ testcfg:async()=>{act.savecfg();const m=$('#cfgmsg');m.textContent='Testing…';try{await callCustom('Return only JSON: {"ok":true}');m.textContent='Connected.'}catch(e){m.textContent=e.message}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a]){act[b.dataset.a](b.dataset);tick()}});
+document.addEventListener('change',e=>{if(e.target.id==='ptype'){const d=DEF[e.target.value];$('#pbase').value=d.base;$('#pmodel').value=d.model}});
+document.addEventListener('input',e=>{
+ if(e.target.id==='goal'){goalDraft=e.target.value;$('#go').disabled=goalDraft.trim().length<2}
+ if(e.target.id==='own'){ownDraft=e.target.value;$('#ownGo').disabled=$('#ownLater').disabled=ownDraft.trim().length<4}
+ if(e.target.id==='note'){noteDraft=e.target.value;noteNudge=false;$('#fin').disabled=noteDraft.trim().length<4}
+});
+let dg=null;
+const hitT=(x,y)=>{const el=document.elementFromPoint(x,y),t=el&&el.closest('#fgrid button[data-id]');return t&&dg&&t.dataset.id!==dg.id?t:null};
+const mvD=(x,y)=>{dg.c.style.left=x+'px';dg.c.style.top=y+'px';document.querySelectorAll('#fgrid button.over').forEach(n=>n.classList.remove('over'));const t=hitT(x,y);if(t)t.classList.add('over')};
+document.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#fgrid'))e.preventDefault()});
+document.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('#fgrid button[data-id]');if(!b||tab!=='forest')return;
+ const r=S.forest.find(x=>x.id===b.dataset.id);if(!r||!mergeable(r)||pileN(r)>1)return;
+ const x0=e.clientX,y0=e.clientY,id=r.id;
+ const end=ev=>{clearTimeout(tm);window.removeEventListener('pointermove',pm);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
+  if(!dg)return;const t=ev.type==='pointerup'?hitT(ev.clientX,ev.clientY):null;
+  document.querySelectorAll('#fgrid button.over').forEach(n=>n.classList.remove('over'));dg.c.remove();dg=null;window._nc=Date.now();if(t)absorb(id,t.dataset.id)};
+ const pm=ev=>{if(dg)mvD(ev.clientX,ev.clientY);else if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)end(ev)};
+ const tm=setTimeout(()=>{const c=document.createElement('div');c.className='drag';c.innerHTML=b.querySelector('svg').outerHTML;document.body.appendChild(c);dg={id,c};mvD(x0,y0)},350);
+ window.addEventListener('pointermove',pm);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)});
+render();tick();
+</script></body></html>
